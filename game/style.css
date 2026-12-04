@@ -129,3 +129,14 @@
   .game-column:has(.shot-row) .actions{height:auto}
   .game-column:has(.shot-row) .feedback{margin:0;padding:18px}
 }
+
+/* A pull leaves the string in place until its tiles have popped away. */
+.tile.popping{z-index:5;animation:tile-pop .2s ease-in forwards;pointer-events:none}
+@keyframes tile-pop{0%{opacity:1;transform:translateY(-6px) scale(1)}35%{opacity:1;transform:translateY(-6px) scale(1.18)}100%{opacity:0;transform:translateY(-6px) scale(.15)}}
+.call-burst .reveal-label{visibility:hidden}
+.call-burst .tile.called{z-index:4;animation:called-burst .38s cubic-bezier(.2,.8,.25,1) both}
+.call-burst .tile.called:after{content:'✦';position:absolute;left:50%;top:50%;color:#ffe16a;text-shadow:0 0 9px #fff, 30px -35px #fff1a3, -32px -28px #ffdb5a, 35px 26px #ffe16a, -35px 24px #fff;pointer-events:none;animation:sparkle-burst .38s ease-out both}
+@keyframes called-burst{0%{transform:scale(.45);opacity:.4}45%{transform:translateY(-18px) scale(1.35);opacity:1}75%{transform:translateY(3px) scale(.94)}100%{transform:translateY(0) scale(1)}}
+@keyframes sparkle-burst{0%{opacity:1;transform:translate(-50%,-50%) scale(.2) rotate(0)}65%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.5) rotate(35deg)}}
+.burst-settled .tile.called{animation:none}
+.staged *, .staged *:before, .staged *:after{animation:none!important;transition:none!important}

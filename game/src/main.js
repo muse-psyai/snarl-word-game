@@ -6,7 +6,7 @@ import { choices, spelling } from './solver.js';
 const app=document.querySelector('#app'), params=new URLSearchParams(location.search), seed=Number(params.get('seed')??42)>>>0, sound=new Sound();
 const characters=['svg','a','b'];
 let character=characters.includes(params.get('char'))?params.get('char'):'svg';
-let shot0=stageShot(params.get('shot')||'start',seed), {game,screen}=shot0, selected=[], pullWord=shot0.pullWord||'', prediction=shot0.prediction||'', demo=false;
+let shot0=stageShot(params.get('shot')||'start',seed), {game,screen}=shot0, selected=[], pullWord=shot0.pullWord||'', prediction=shot0.prediction||'', demo=false, animating=false;
 if(pullWord){const i=spelling(game.board).indexOf(pullWord); if(i>=0) selected=[...pullWord].map((_,j)=>i+j);}
 function scale(){ app.style.setProperty('--scale',Math.min(1,innerWidth/1280,innerHeight/800)); }
 function draw(){ const scroll=app.querySelector('.shot-chips')?.scrollTop || 0; render(app,game,screen,sound.muted,selected,character,pullWord,prediction); const bank=app.querySelector('.shot-chips');if(bank)bank.scrollTop=scroll; }
@@ -19,6 +19,7 @@ function selectWord(word){
 }
 function selectPrediction(word){if(!pullWord)return;prediction=prediction===word?'':word;draw();}
 function act(action,value){
+  if(animating)return;
   if(action==='character'||action==='cycle-character'){
     character=action==='character'?value:characters[(characters.indexOf(character)+1)%characters.length];draw();return;
   }
@@ -29,9 +30,7 @@ function act(action,value){
   else if(action==='mute'){sound.toggle();}
   else if(action==='pull'){
     if(!pullWord||game.status!=='play')return;
-    const move=prediction?`${pullWord} > ${prediction}`:pullWord, called=!!prediction, ok=game.pull(move);
-    clearSelection();sound.play(ok?'pull':'invalid');
-    if(ok){if(game.status==='snarled')sound.play('snarled');else if(game.status==='clear')sound.play('clear');else if(game.reveal?.called)sound.play('called');else if(game.reveal)sound.play('reveal');else if(called)sound.play('miss');}
+    return pull();
   }
   else if(action==='undo'){clearSelection();sound.play(game.undo()?'undo':'invalid');}
   else if(action==='reset'){clearSelection();const old=game.lives;game.reset();sound.play(game.status==='lose'?'lose':game.lives<old?'life':'invalid');}
@@ -40,17 +39,52 @@ function act(action,value){
   draw();
   if(game.status==='snarled')app.querySelector('[data-action="undo"]')?.focus();
 }
+async function pull(){
+  const word=pullWord, move=prediction?`${word} > ${prediction}`:word, called=!!prediction;
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const before={speech:game.speech,pose:game.pose,log:[...game.log],feedback:game.feedback,replay:game.replay};
+  // Find the same first occurrence that the game removes, including tile selections.
+  const old=spelling(game.board), start=old.indexOf(word);
+  const next=old.slice(0,start)+old.slice(start+word.length);
+  const hit=called && !old.includes(prediction) && [...next].some((_,i)=>i<start && start<i+prediction.length && next.slice(i,i+prediction.length)===prediction);
+  animating=true;
+  if(!reduced){
+    app.querySelectorAll('.tile').forEach((tile,i)=>{if(i>=start&&i<start+word.length)tile.classList.add('popping');});
+    sound.play(hit?'pop-bright':'pull');
+    await wait(200);
+  }
+  const ok=game.pull(move);
+  clearSelection();
+  if(!ok){sound.play('invalid');draw();animating=false;return;}
+  if(reduced) sound.play(hit?'pop-bright':'pull');
+  if(game.reveal?.called && !reduced){
+    // Show the snapped board and burst first; reveal the announcement on the next beat.
+    render(app,{...game,...before},screen,sound.muted,[],character,'','');
+    app.classList.add('call-burst');
+    sound.play('pop-deep');
+    await wait(380);
+    draw();
+    app.classList.add('burst-settled');
+  }else{
+    if(game.reveal?.called) sound.play('pop-deep');
+    draw();
+  }
+  if(game.status==='snarled')sound.play('snarled');else if(game.status==='clear')sound.play('clear');else if(game.reveal?.called)sound.play('called');else if(game.reveal)sound.play('reveal');else if(called)sound.play('miss');
+  animating=false;
+  if(game.status==='snarled')app.querySelector('[data-action="undo"]')?.focus();
+}
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 async function runDemo(){
   if(demo)return;demo=true;game=new Game(seed);screen='game';clearSelection();
   game.speech="Three little words are hiding in here. Try pulling HEN — I've got a feeling about it.";draw();await wait(1800);
-  act('select-word','HEN');act('pull');game.speech="Ooh! OWL popped out at the seam! Now… COW looks tempting, doesn't it?";draw();await wait(2000);
-  act('select-word','COW');act('pull');game.speech='AAH! COW stole C from CAT and O, W from OWL! Hit UNDO.';draw();await wait(2200);
+  act('select-word','HEN');await act('pull');game.speech="Ooh! OWL popped out at the seam! Now… COW looks tempting, doesn't it?";draw();await wait(2000);
+  act('select-word','COW');await act('pull');game.speech='AAH! COW stole C from CAT and O, W from OWL! Hit UNDO.';draw();await wait(2200);
   act('undo');game.speech="Phew. Tap OWL, then tap CAT from the bank to call your shot.";draw();await wait(2200);
-  act('select-word','OWL');act('select-prediction','CAT');act('pull');game.speech='CALLED IT! Now pull CAT to finish.';draw();await wait(2000);
-  act('select-word','CAT');act('pull');game.speech="All untangled! You're ready for the real knots.";draw();demo=false;
+  act('select-word','OWL');act('select-prediction','CAT');await act('pull');game.speech='CALLED IT! Now pull CAT to finish.';draw();await wait(2000);
+  act('select-word','CAT');await act('pull');game.speech="All untangled! You're ready for the real knots.";draw();demo=false;
 }
 app.addEventListener('click',e=>{
+  if(animating)return;
   sound.init();const button=e.target.closest('button');if(!button)return;
   if(button.dataset.action==='demo'){runDemo();return;}
   if(button.dataset.action==='character'||button.dataset.action==='cycle-character'){act(button.dataset.action,button.dataset.character);return;}
@@ -67,6 +101,7 @@ app.addEventListener('click',e=>{
   if(button.dataset.action)act(button.dataset.action);
 });
 document.addEventListener('keydown',e=>{
+  if(animating){e.preventDefault();return;}
   sound.init();if(demo)return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();if(screen==='game')act('undo');}
   else if(e.key==='Escape'&&screen==='game'){clearSelection();draw();}
@@ -77,4 +112,4 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Enter'&&screen==='game'&&game.status==='clear'&&!e.target.closest('button')){act('next');}
   else if(e.key==='Enter'&&game.status==='lose'&&!e.target.closest('button')){act('again');}
 });
-window.addEventListener('resize',scale);scale();draw();
+window.addEventListener('resize',scale);scale();draw();if(params.has('shot'))app.classList.add('staged');
