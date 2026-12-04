@@ -2,7 +2,7 @@ import { Game } from './game.js';
 import { render } from './render.js';
 import { stageShot } from './shots.js';
 import { Sound } from './sound.js';
-import { choices, spelling } from './solver.js';
+import { choices, spelling, removeWord } from './solver.js';
 const app=document.querySelector('#app'), params=new URLSearchParams(location.search), seed=Number(params.get('seed')??42)>>>0, sound=new Sound();
 const characters=['svg','a','b'];
 let character=characters.includes(params.get('char'))?params.get('char'):'svg';
@@ -42,10 +42,11 @@ function act(action,value){
 async function pull(){
   const word=pullWord, move=prediction?`${word} > ${prediction}`:word, called=!!prediction;
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const before={speech:game.speech,pose:game.pose,log:[...game.log],feedback:game.feedback,replay:game.replay};
+  const before={speech:game.speech,pose:game.pose,log:[...game.log],feedback:game.feedback,replay:game.replay,score:game.score,ticks:[...game.ticks],calledShot:null};
   // Find the same first occurrence that the game removes, including tile selections.
   const old=spelling(game.board), start=old.indexOf(word);
-  const next=old.slice(0,start)+old.slice(start+word.length);
+  const intermediate=removeWord(game.board,word);
+  const next=spelling(intermediate.board);
   const hit=called && !old.includes(prediction) && [...next].some((_,i)=>i<start && start<i+prediction.length && next.slice(i,i+prediction.length)===prediction);
   animating=true;
   if(!reduced){
@@ -57,19 +58,21 @@ async function pull(){
   clearSelection();
   if(!ok){sound.play('invalid');draw();animating=false;return;}
   if(reduced) sound.play(hit?'pop-bright':'pull');
-  if(game.reveal?.called && !reduced){
-    // Show the snapped board and burst first; reveal the announcement on the next beat.
-    render(app,{...game,...before},screen,sound.muted,[],character,'','');
+  if(hit && !reduced){
+    // Show the snapped string before the called word disappears on the second beat.
+    render(app,{...game,...before,board:intermediate.board,status:'play',seam:intermediate.index,reveal:{word:prediction,called:true}},screen,sound.muted,[],character,'','');
     app.classList.add('call-burst');
-    sound.play('pop-deep');
     await wait(380);
+    app.classList.remove('call-burst');
+    app.querySelectorAll('.tile.called').forEach(tile=>tile.classList.add('popping'));
+    sound.play('pop-deep');
+    await wait(200);
     draw();
-    app.classList.add('burst-settled');
   }else{
-    if(game.reveal?.called) sound.play('pop-deep');
+    if(hit) sound.play('pop-deep');
     draw();
   }
-  if(game.status==='snarled')sound.play('snarled');else if(game.status==='clear')sound.play('clear');else if(game.reveal?.called)sound.play('called');else if(game.reveal)sound.play('reveal');else if(called)sound.play('miss');
+  if(game.status==='snarled')sound.play('snarled');else if(game.status==='clear')sound.play('clear');else if(hit)sound.play('called');else if(game.reveal)sound.play('reveal');else if(called)sound.play('miss');
   animating=false;
   if(game.status==='snarled')app.querySelector('[data-action="undo"]')?.focus();
 }
@@ -80,8 +83,7 @@ async function runDemo(){
   act('select-word','HEN');await act('pull');game.speech="Ooh! OWL popped out at the seam! Now… COW looks tempting, doesn't it?";draw();await wait(2000);
   act('select-word','COW');await act('pull');game.speech='AAH! COW stole C from CAT and O, W from OWL! Hit UNDO.';draw();await wait(2200);
   act('undo');game.speech="Phew. Tap OWL, then tap CAT from the bank to call your shot.";draw();await wait(2200);
-  act('select-word','OWL');act('select-prediction','CAT');await act('pull');game.speech='CALLED IT! Now pull CAT to finish.';draw();await wait(2000);
-  act('select-word','CAT');await act('pull');game.speech="All untangled! You're ready for the real knots.";draw();demo=false;
+  act('select-word','OWL');act('select-prediction','CAT');await act('pull');game.speech="CALLED IT! Two words popped away. You're ready for the real knots.";draw();demo=false;
 }
 app.addEventListener('click',e=>{
   if(animating)return;
