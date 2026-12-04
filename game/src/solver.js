@@ -26,9 +26,9 @@ export function shotCandidates(board, word) {
   scored.sort((a, b) => b[0] - a[0] || a[1].length - b[1].length || (a[1] < b[1] ? -1 : 1));
   if (!scored.length) {
     const pool = WORDS.filter(w => w !== word && coverAll(w) >= w.length - 1).sort();
-    return (pool.length ? pool : [...WORDS].sort()).slice(0, 60);
+    return (pool.length ? pool : [...WORDS].sort()).slice(0, 36);
   }
-  return scored.slice(0, 60).map(x => x[1]).sort();
+  return scored.slice(0, 36).map(x => x[1]).sort();
 }
 export function removeWord(board, word) {
   const index = spelling(board).indexOf(word);
