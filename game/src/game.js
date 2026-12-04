@@ -10,7 +10,7 @@ export class Game {
     const parts=input.split('>'), raw=parts[0].trim(), word=raw.toUpperCase(), old=spelling(this.board);
     if (!/^[a-z]+$/i.test(raw) || !BANK.has(word) || !old.includes(word)) { this.pose='worried'; this.speech="I can't find that one in the string."; this.feedback='That word isn’t in one piece right now.'; return false; }
     const before=this.board.slice(), move=removeWord(before,word), next=spelling(move.board), previousChoices=choices(old);
-    const calls=parts.slice(1).map(x=>x.trim().toUpperCase()).filter(x=>/^[A-Z]+$/.test(x) && BANK.has(x)).slice(0,3);
+    const calls=parts.slice(1).map(x=>x.trim().toUpperCase()).filter(x=>/^[A-Z]+$/.test(x) && BANK.has(x)).slice(0,8);
     const call=calls.length>0, predicted=calls[0]||'';
     const crosses=w => spansSeam(next, move.index, w);
     const reveals=choices(next).filter(w=>!previousChoices.includes(w)&&crosses(w));

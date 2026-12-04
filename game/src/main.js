@@ -39,7 +39,7 @@ function selectWord(word){
   else {pullWord=word; prediction=[]; const i=spelling(game.board).indexOf(word);selected=[...word].map((_,j)=>i+j);}
   draw();
 }
-function selectPrediction(word){if(!pullWord)return;const i=prediction.indexOf(word);if(i>=0)prediction.splice(i,1);else if(prediction.length<3)prediction.push(word);draw();}
+function selectPrediction(word){if(!pullWord)return;const i=prediction.indexOf(word);if(i>=0)prediction.splice(i,1);else if(prediction.length<8)prediction.push(word);draw();}
 function act(action,value){
   if(animating)return;
   if(action==='character'||action==='cycle-character'){
