@@ -119,9 +119,9 @@
 .game-column:has(.shot-row) .feedback p{font-size:18px;margin:7px 0}
 .game-column:has(.shot-row) .replay{font-size:18px}
 @media (max-width: 900px) and (orientation: portrait), (max-width: 640px){
-  .shot-row{grid-column:1 / -1;order:5;margin:0;min-width:0}
+  .shot-row{grid-column:1 / -1;order:6;margin:0;min-width:0}
   .shot-chips{max-height:84px}
-  .input-row{order:6;margin:0}
+  .input-row{order:5;margin:0}
   .pull-button{width:100%;min-height:56px}
   .actions{order:7}
   .feedback{order:8}
