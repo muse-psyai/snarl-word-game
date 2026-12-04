@@ -20,3 +20,85 @@
 .character-button{height:38px;padding:0 10px;border:2px solid var(--cream);border-radius:12px;background:transparent;color:var(--cream);font-size:11px;font-weight:900;letter-spacing:.04em}
 .photo .character-frame{width:260px;height:280px}
 @media(prefers-reduced-motion:reduce){.character-frame.pose-idle{animation:none}}
+
+/* Phone layouts keep the game's controls in document flow. */
+@media (max-width: 900px) and (orientation: portrait), (max-width: 640px) {
+  #app{position:relative;left:auto;top:auto;transform:none;width:100%;height:auto;min-height:100vh;overflow:visible}
+  .title-left{position:static;width:auto;height:auto;margin:20px 16px;display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;text-align:left}
+  .logo,.tagline,.character-picker,.start-button,.start-hint{grid-column:1 / -1}
+  .logo{font-size:clamp(54px,12vw,96px)}
+  .tagline{margin:0;font-size:18px}
+  .title-purl{position:static;grid-column:1;grid-row:3;width:120px;height:132px}
+  .title-bubble{position:static;grid-column:2;grid-row:3;width:auto;align-self:center}
+  .title-bubble:after,.stage .bubble:after{bottom:auto;left:-10px;top:50%;width:16px;height:16px;border:0;border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateY(-50%) rotate(45deg)}
+  .character-picker{position:static;width:auto}
+  .start-button{position:static;width:100%;height:56px}
+  .start-hint{position:static;width:auto;text-align:center}
+  .how{position:static;width:auto;height:auto;margin:16px;padding:20px}
+  .how h1{font-size:32px}
+  .step>div{min-width:0}
+  .diagram{flex-wrap:wrap;white-space:normal}
+  .how-footer{grid-template-columns:1fr;gap:10px}
+
+  .header{height:auto;min-height:72px;padding:10px 12px;gap:8px;flex-wrap:wrap;justify-content:space-between}
+  .header-left,.header-right,.bag{gap:6px}
+  .small-logo{font-size:22px}
+  .round-pill{font-size:12px;padding:7px}
+  .bag{height:42px}
+  .spool{width:30px;height:28px}
+  .spool small{top:28px}
+  .score{font-size:20px}
+  .life{width:15px;height:15px;margin:4px 1px 0}
+  .character-button{padding:0 6px;font-size:10px}
+  .game-layout{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;margin:12px;height:auto}
+  .stage,.game-column{display:contents}
+  .stage-purl{position:static;order:1;grid-column:1;width:120px;height:132px}
+  .stage .bubble{order:2;grid-column:2;width:auto;min-height:0;margin:0;align-self:center;padding:14px;font-size:16px}
+  .platform{display:none}
+  .board-panel,.choices,.input-row,.actions,.feedback,.thread-log,.broken-panel,.summary{grid-column:1 / -1;min-width:0}
+  .board-panel{order:3;height:clamp(180px,31vh,390px)}
+  .board-meta{left:16px;right:16px;gap:8px;font-size:11px}
+  .strand-wrap{inset:55px 16px 0}
+  .strand{--gap:clamp(1px,.7vw,6px);--tile:min(64px,calc((100vw - 56px - (var(--count) - 1)*var(--gap))/var(--count)));max-width:100%}
+  .tile{border-radius:clamp(3px,1vw,12px)}
+  .seam{height:clamp(40px,10vw,96px)}
+  .reveal-label{left:50%;max-width:100%;width:max-content;white-space:normal;text-align:center}
+  .choices{order:4;height:auto;padding:0}
+  .chips{gap:8px}
+  .chip{height:48px;padding:0 16px;font-size:18px}
+  .input-row{order:5;height:auto;gap:8px}
+  .input-row input{width:0;min-width:0;flex:1;height:56px;font-size:16px;padding:0 10px}
+  .input-row input::placeholder{font-size:clamp(11px,2.5vw,17px)}
+  .pull-button{width:auto;height:56px;padding:0 12px}
+  .call-button{height:56px;padding:0 10px}
+  .actions{order:6;height:auto;gap:8px;flex-wrap:wrap}
+  .actions button{flex:1;padding:0 8px;white-space:nowrap}
+  .actions span{font-size:12px}
+  .feedback{order:7;height:auto;min-height:120px;margin:0;padding:18px}
+  .feedback p{font-size:19px;overflow-wrap:anywhere}
+  .replay{font-size:18px;overflow-wrap:anywhere}
+  .thread-log{position:static;order:8;width:auto;height:auto;max-height:160px;overflow:auto;padding:16px}
+  .snarled:after{position:fixed}
+  .snarl-banner{top:0;left:0;right:0;height:auto;min-height:64px;gap:8px;font-size:clamp(28px,7vw,56px)}
+  .snarl-banner small{font-size:13px}
+  .broken-panel,.summary{order:4;height:auto;margin:0;padding:16px}
+  .broken-row{height:auto;min-height:55px;flex-wrap:wrap;gap:8px;padding:6px 0}
+  .broken-caption{flex:1;min-width:120px}
+  .broken-actions{flex-wrap:wrap}
+  .broken-actions button{height:auto;min-height:48px;flex:1}
+  .snarled .feedback,.game-column:has(.summary) .feedback{height:auto;margin:0}
+  .clear-board{font-size:clamp(26px,7vw,48px)}
+  .summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+  .gazette{position:relative;left:auto;top:auto;width:auto;height:auto;margin:16px;padding:20px;transform:none}
+  .masthead{font-size:clamp(32px,8vw,64px)}
+  .dateline{font-size:10px}
+  .gazette h1{font-size:clamp(28px,7vw,46px);overflow-wrap:anywhere}
+  .news-columns,.stories{grid-template-columns:1fr}
+  .paper-stamp{position:static;margin:0 0 10px auto;width:80px;height:80px;font-size:11px}
+  .end-buttons{position:static;margin:16px;display:flex;flex-wrap:wrap}
+  .lose-card{position:relative;left:auto;top:auto;width:auto;height:auto;margin:16px;padding:24px 16px}
+  .lose-card h1{font-size:clamp(32px,8vw,60px)}
+  .lose-bubble{position:static;width:auto;margin:12px auto}
+  .lose-purl{height:200px;width:180px}
+}
