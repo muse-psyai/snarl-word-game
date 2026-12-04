@@ -167,3 +167,5 @@
 .broken-actions button{line-height:1.3}
 .broken-actions button small{font-size:13px;font-weight:800;opacity:.8}
 .btn-heart{color:#E5484D}
+
+.shot-chip .ord{display:inline-block;width:17px;height:17px;line-height:17px;border-radius:50%;background:#7C4DBE;color:#fff;font-size:11px;font-weight:900;text-align:center;margin-right:5px;vertical-align:1px}

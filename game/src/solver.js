@@ -51,3 +51,53 @@ export function brokenWords(sources, before, removed) {
   const ids = new Set(removed.map(t => t.source));
   return sources.map((word, source) => ({ word, source, letters: [...word].map((letter, index) => ({ letter, taken: removed.some(t => t.source === source && t.index === index), present: before.some(t => t.source === source && t.index === index) })) })).filter(row => ids.has(row.source));
 }
+export function spansSeam(s, seam, w) {
+  for (let j = 0; j <= s.length - w.length; j++) if (s.slice(j, j + w.length) === w && j < seam && seam < j + w.length) return true;
+  return false;
+}
+export function chainSteps(board, word, calls) {
+  const first = removeWord(board, word); if (!first) return null;
+  const steps = [{ word, index: first.index, removed: first.removed, board: first.board }];
+  let cur = first;
+  for (const p of calls) {
+    if (!spansSeam(spelling(cur.board), cur.index, p)) break;
+    const r = removeWord(cur.board, p);
+    steps.push({ word: p, index: r.index, removed: r.removed, board: r.board, called: true });
+    cur = r;
+  }
+  return steps;
+}
+export function chainCandidates(board, word, queued = []) {
+  if (!queued.length) return shotCandidates(board, word);
+  let mv = removeWord(board, word); if (!mv) return [];
+  let b = mv.board, seam = mv.index;
+  for (const q of queued) {
+    if (!spansSeam(spelling(b), seam, q)) break;
+    const r = removeWord(b, q); b = r.board; seam = r.index;
+  }
+  const s = spelling(b);
+  const winNext = s.slice(Math.max(0, seam - 5), seam + 5);
+  const win = s.slice(Math.max(0, seam - 3), seam + 6);
+  const counts = {}; for (const ch of win) counts[ch] = (counts[ch] || 0) + 1;
+  const cover = w => { const c = { ...counts }; let n = 0; for (const ch of w) { if (c[ch] > 0) { c[ch]--; n++; } } return n; };
+  const all = {}; for (const ch of s) all[ch] = (all[ch] || 0) + 1;
+  const coverAll = w => { const c = { ...all }; let n = 0; for (const ch of w) { if (c[ch] > 0) { c[ch]--; n++; } } return n; };
+  const scored = [];
+  for (const w of WORDS) {
+    if (w === word || queued.includes(w)) continue;
+    let score = -1;
+    if (spansSeam(s, seam, w)) score = 100;
+    if (score < 0 && winNext.includes(w)) score = 60;
+    if (score < 0 && cover(w) === w.length) score = 40;
+    if (score < 0 && coverAll(w) === w.length) score = 30;
+    if (score < 0 && w.length >= 3 && cover(w) === w.length - 1) score = 20;
+    if (score < 0 && w.length >= 3 && coverAll(w) === w.length - 1) score = 10;
+    if (score >= 0) scored.push([score, w]);
+  }
+  scored.sort((a, b2) => b2[0] - a[0] || a[1].length - b2[1].length || (a[1] < b2[1] ? -1 : 1));
+  if (!scored.length) {
+    const pool = WORDS.filter(w => w !== word && !queued.includes(w) && coverAll(w) >= w.length - 1).sort();
+    return (pool.length ? pool : WORDS.filter(w => w !== word && !queued.includes(w)).sort()).slice(0, 36);
+  }
+  return scored.slice(0, 36).map(x => x[1]).sort();
+}

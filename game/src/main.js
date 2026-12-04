@@ -2,11 +2,11 @@ import { Game } from './game.js';
 import { render } from './render.js';
 import { stageShot } from './shots.js';
 import { Sound } from './sound.js';
-import { choices, spelling, removeWord } from './solver.js';
+import { choices, spelling, removeWord, chainSteps } from './solver.js';
 const app=document.querySelector('#app'), params=new URLSearchParams(location.search), seed=Number(params.get('seed')??42)>>>0, sound=new Sound();
 const characters=['svg','a','b'];
 let character=characters.includes(params.get('char'))?params.get('char'):'svg';
-let shot0=stageShot(params.get('shot')||'start',seed), {game,screen}=shot0, selected=[], pullWord=shot0.pullWord||'', prediction=shot0.prediction||'', demo=false, animating=false;
+let shot0=stageShot(params.get('shot')||'start',seed), {game,screen}=shot0, selected=[], pullWord=shot0.pullWord||'', prediction=shot0.prediction||[], demo=false, animating=false;
 if(pullWord){const i=spelling(game.board).indexOf(pullWord); if(i>=0) selected=[...pullWord].map((_,j)=>i+j);}
 function scale(){ app.style.setProperty('--scale',Math.min(1,innerWidth/1280,innerHeight/800)); }
 function draw(){ const scroll=app.querySelector('.shot-chips')?.scrollTop || 0; render(app,game,screen,sound.muted,selected,character,pullWord,prediction); const bank=app.querySelector('.shot-chips');if(bank)bank.scrollTop=scroll; drawThread(); }
@@ -32,14 +32,14 @@ function drawThread(){
   if(rows.length===1)d=`M ${rows[0].left-1400} ${rows[0].cy} L ${rows[0].right+1400} ${rows[0].cy}`;
   path.setAttribute('d',d);
 }
-function clearSelection(){selected=[];pullWord='';prediction='';}
+function clearSelection(){selected=[];pullWord='';prediction=[];}
 function selectWord(word){
   if(game.status!=='play'||!choices(game.board).includes(word))return;
   if(pullWord===word){clearSelection();}
-  else {pullWord=word; const i=spelling(game.board).indexOf(word);selected=[...word].map((_,j)=>i+j);}
+  else {pullWord=word; prediction=[]; const i=spelling(game.board).indexOf(word);selected=[...word].map((_,j)=>i+j);}
   draw();
 }
-function selectPrediction(word){if(!pullWord)return;prediction=prediction===word?'':word;draw();}
+function selectPrediction(word){if(!pullWord)return;const i=prediction.indexOf(word);if(i>=0)prediction.splice(i,1);else if(prediction.length<3)prediction.push(word);draw();}
 function act(action,value){
   if(animating)return;
   if(action==='character'||action==='cycle-character'){
@@ -62,39 +62,38 @@ function act(action,value){
   if(game.status==='snarled')app.querySelector('[data-action="undo"]')?.focus();
 }
 async function pull(){
-  const word=pullWord, move=prediction?`${word} > ${prediction}`:word, called=!!prediction;
+  const word=pullWord, calls=[...prediction], move=calls.length?`${word} > ${calls.join(' > ')}`:word, called=calls.length>0;
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const before={speech:game.speech,pose:game.pose,log:[...game.log],feedback:game.feedback,replay:game.replay,score:game.score,ticks:[...game.ticks],calledShot:null};
-  // Find the same first occurrence that the game removes, including tile selections.
   const old=spelling(game.board), start=old.indexOf(word);
-  const intermediate=removeWord(game.board,word);
-  const next=spelling(intermediate.board);
-  const hit=called && [...next].some((_,i)=>i<start && start<i+prediction.length && next.slice(i,i+prediction.length)===prediction);
+  const steps=chainSteps(game.board, word, calls) || [{word, index:start, board:removeWord(game.board,word).board}];
+  const hits=steps.length-1;
   animating=true;
   if(!reduced){
     app.querySelectorAll('.tile').forEach((tile,i)=>{if(i>=start&&i<start+word.length)tile.classList.add('popping');});
-    sound.play(hit?'pop-bright':'pull');
+    sound.play(hits?'pop-bright':'pull');
     await wait(200);
   }
   const ok=game.pull(move);
   clearSelection();
   if(!ok){sound.play('invalid');draw();animating=false;return;}
-  if(reduced) sound.play(hit?'pop-bright':'pull');
-  if(hit && !reduced){
-    // Show the snapped string before the called word disappears on the second beat.
-    render(app,{...game,...before,board:intermediate.board,status:'play',seam:intermediate.index,reveal:{word:prediction,called:true}},screen,sound.muted,[],character,'','');
-    app.classList.add('call-burst');
-    await wait(380);
-    app.classList.remove('call-burst');
-    app.querySelectorAll('.tile.called').forEach(tile=>tile.classList.add('popping'));
-    sound.play('pop-deep');
-    await wait(200);
+  if(reduced){ sound.play(hits?'pop-bright':'pull'); draw(); }
+  else if(hits){
+    for(let k=1;k<steps.length;k++){
+      render(app,{...game,...before,board:steps[k-1].board,status:'play',seam:steps[k-1].index,reveal:{word:steps[k].word,called:true}},screen,sound.muted,[],character,'',[]);
+      drawThread();
+      app.classList.add('call-burst');
+      await wait(380);
+      app.classList.remove('call-burst');
+      app.querySelectorAll('.tile.called').forEach(tile=>tile.classList.add('popping'));
+      sound.play('pop-deep');
+      await wait(200);
+    }
     draw();
-  }else{
-    if(hit) sound.play('pop-deep');
+  } else {
     draw();
   }
-  if(game.status==='snarled')sound.play('snarled');else if(game.status==='clear')sound.play('clear');else if(hit)sound.play('called');else if(game.reveal)sound.play('reveal');else if(called)sound.play('miss');
+  if(game.status==='snarled')sound.play('snarled');else if(game.status==='clear')sound.play('clear');else if(hits)sound.play('called');else if(game.reveal)sound.play('reveal');else if(called)sound.play('miss');
   animating=false;
   if(game.status==='snarled')app.querySelector('[data-action="undo"]')?.focus();
 }
@@ -124,7 +123,7 @@ app.addEventListener('click',e=>{
     selected=[];
     if(!selected.length||i===selected.at(-1)+1)selected.push(i);else selected=[i];
     const word=selected.map(j=>game.board[j].letter).join('');
-    if(choices(game.board).includes(word)){pullWord=word;}sound.play('button');draw();return;
+    if(choices(game.board).includes(word)){if(pullWord!==word)prediction=[];pullWord=word;}sound.play('button');draw();return;
   }
   if(button.dataset.action)act(button.dataset.action);
 });
