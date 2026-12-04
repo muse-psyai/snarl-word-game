@@ -22,12 +22,14 @@ function drawThread(){
     row.left=Math.min(row.left,t.offsetLeft); row.right=Math.max(row.right,t.offsetLeft+t.offsetWidth);
   }
   rows.sort((a,b)=>a.cy-b.cy);
-  let d=`M ${rows[0].left-16} ${rows[0].cy} L ${rows[0].right+16} ${rows[0].cy}`;
+  let d=`M ${rows[0].left-1400} ${rows[0].cy} L ${rows[0].right+16} ${rows[0].cy}`;
   for(let i=1;i<rows.length;i++){
     const prev=rows[i-1], row=rows[i], yGap=(prev.cy+row.cy)/2;
     const xr=prev.right+16, xl=row.left-16;
-    d+=` C ${xr+26} ${prev.cy}, ${xr+26} ${yGap}, ${xr-24} ${yGap} L ${xl+24} ${yGap} C ${xl-26} ${yGap}, ${xl-26} ${row.cy}, ${xl} ${row.cy} L ${row.right+16} ${row.cy}`;
+    const end=i===rows.length-1?row.right+1400:row.right+16;
+    d+=` C ${xr+26} ${prev.cy}, ${xr+26} ${yGap}, ${xr-24} ${yGap} L ${xl+24} ${yGap} C ${xl-26} ${yGap}, ${xl-26} ${row.cy}, ${xl} ${row.cy} L ${end} ${row.cy}`;
   }
+  if(rows.length===1)d=`M ${rows[0].left-1400} ${rows[0].cy} L ${rows[0].right+1400} ${rows[0].cy}`;
   path.setAttribute('d',d);
 }
 function clearSelection(){selected=[];pullWord='';prediction='';}

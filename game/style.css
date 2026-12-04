@@ -142,7 +142,7 @@
 .staged *, .staged *:before, .staged *:after{animation:none!important;transition:none!important}
 
 /* wrapped board: readable tile floor, thread line per row, in-flow seam */
-.strand{--tile:max(34px,min(64px,calc((816px - (var(--count) - 1)*6px)/var(--count))));flex-wrap:wrap;row-gap:24px;justify-content:center;background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--tile)*.5625 - 2px),var(--orange) calc(var(--tile)*.5625 - 2px),var(--orange) calc(var(--tile)*.5625 + 1px),transparent calc(var(--tile)*.5625 + 1px),transparent calc(var(--tile)*1.125 + 24px))}
+.strand{--tile:max(34px,min(64px,calc((816px - (var(--count) - 1)*6px)/var(--count))));flex-wrap:wrap;row-gap:24px;justify-content:center}
 .strand:before{content:none}
 .seam-flow{position:relative;width:0;height:calc(var(--tile)*1.125);border-left:4px dashed var(--teal);margin-left:-4px;flex:none;align-self:center;z-index:3}
 .seam-flow span{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:900;color:#9fe2db;letter-spacing:.12em}
