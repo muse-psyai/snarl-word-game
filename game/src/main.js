@@ -9,7 +9,27 @@ let character=characters.includes(params.get('char'))?params.get('char'):'svg';
 let shot0=stageShot(params.get('shot')||'start',seed), {game,screen}=shot0, selected=[], pullWord=shot0.pullWord||'', prediction=shot0.prediction||'', demo=false, animating=false;
 if(pullWord){const i=spelling(game.board).indexOf(pullWord); if(i>=0) selected=[...pullWord].map((_,j)=>i+j);}
 function scale(){ app.style.setProperty('--scale',Math.min(1,innerWidth/1280,innerHeight/800)); }
-function draw(){ const scroll=app.querySelector('.shot-chips')?.scrollTop || 0; render(app,game,screen,sound.muted,selected,character,pullWord,prediction); const bank=app.querySelector('.shot-chips');if(bank)bank.scrollTop=scroll; }
+function draw(){ const scroll=app.querySelector('.shot-chips')?.scrollTop || 0; render(app,game,screen,sound.muted,selected,character,pullWord,prediction); const bank=app.querySelector('.shot-chips');if(bank)bank.scrollTop=scroll; drawThread(); }
+function drawThread(){
+  const path=app.querySelector('.thread-path'); if(!path)return;
+  const tiles=[...app.querySelectorAll('.strand .tile')];
+  if(!tiles.length){path.setAttribute('d','');return;}
+  const rows=[];
+  for(const t of tiles){
+    const cy=t.offsetTop+t.offsetHeight/2;
+    let row=rows.find(r=>Math.abs(r.cy-cy)<4);
+    if(!row){row={cy,left:t.offsetLeft,right:t.offsetLeft+t.offsetWidth};rows.push(row);}
+    row.left=Math.min(row.left,t.offsetLeft); row.right=Math.max(row.right,t.offsetLeft+t.offsetWidth);
+  }
+  rows.sort((a,b)=>a.cy-b.cy);
+  let d=`M ${rows[0].left-16} ${rows[0].cy} L ${rows[0].right+16} ${rows[0].cy}`;
+  for(let i=1;i<rows.length;i++){
+    const prev=rows[i-1], row=rows[i], yGap=(prev.cy+row.cy)/2;
+    const xr=prev.right+16, xl=row.left-16;
+    d+=` C ${xr+26} ${prev.cy}, ${xr+26} ${yGap}, ${xr-24} ${yGap} L ${xl+24} ${yGap} C ${xl-26} ${yGap}, ${xl-26} ${row.cy}, ${xl} ${row.cy} L ${row.right+16} ${row.cy}`;
+  }
+  path.setAttribute('d',d);
+}
 function clearSelection(){selected=[];pullWord='';prediction='';}
 function selectWord(word){
   if(game.status!=='play'||!choices(game.board).includes(word))return;
@@ -114,4 +134,4 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Enter'&&screen==='game'&&game.status==='clear'&&!e.target.closest('button')){act('next');}
   else if(e.key==='Enter'&&game.status==='lose'&&!e.target.closest('button')){act('again');}
 });
-window.addEventListener('resize',scale);scale();draw();if(params.has('shot'))app.classList.add('staged');
+window.addEventListener('resize',()=>{scale();drawThread();});scale();draw();if(params.has('shot'))app.classList.add('staged');
