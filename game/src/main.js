@@ -101,11 +101,15 @@ async function pull(){
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 async function runDemo(){
   if(demo)return;demo=true;game=new Game(seed);screen='game';clearSelection();
-  game.speech="Three little words are hiding in here. Try pulling HEN — I've got a feeling about it.";draw();await wait(4000);
-  act('select-word','HEN');await act('pull');game.speech="Ooh! OWL popped out at the seam! Now… COW looks tempting, doesn't it?";draw();await wait(4500);
-  act('select-word','COW');await act('pull');game.speech='AAH! COW stole C from CAT and O, W from OWL! Hit UNDO.';draw();await wait(5000);
-  act('undo');game.speech="Phew. Tap OWL, then tap CAT from the bank to call your shot.";draw();await wait(5000);
-  act('select-word','OWL');act('select-prediction','CAT');await act('pull');game.speech="CALLED IT! Two words popped away. You're ready for the real knots.";draw();demo=false;
+  game.speech="Three little words are hiding in here. Let's pull one out — watch my paws, one step at a time!";draw();await wait(3500);
+  act('select-word','HEN');game.speech='Step one: I tap the word I want to pull — HEN. See it light up, and the button now says PULL HEN.';draw();await wait(3600);
+  await act('pull');game.speech='Step two: I press PULL and HEN pops out! The ends snapped together… and OWL appeared across the seam!';draw();await wait(4200);
+  act('select-word','COW');game.speech="Next, COW. It looks easy, doesn't it? Watch what happens.";draw();await wait(3200);
+  await act('pull');game.speech='AAH! COW stole C from CAT and O, W from OWL! The board is SNARLED — it can never be cleared now.';draw();await wait(4600);
+  act('undo');game.speech='UNDO takes that one pull back for −5 score. Phew — board restored.';draw();await wait(3600);
+  act('select-word','OWL');game.speech='This time I tap OWL…';draw();await wait(3000);
+  act('select-prediction','CAT');game.speech='…and I call my shot: CAT will appear at the seam. See the button? It now says CALL IT: OWL > CAT.';draw();await wait(3800);
+  await act('pull');game.speech="CALLED IT! OWL popped, then CAT popped right after — two words in one tap! You're ready for the real knots.";draw();demo=false;
 }
 app.addEventListener('click',e=>{
   if(animating)return;
