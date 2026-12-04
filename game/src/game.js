@@ -13,7 +13,7 @@ export class Game {
     const call=parts.length>1, predicted=(parts[1]||'').trim().toUpperCase();
     const crosses=w => { for(let j=0;j<=next.length-w.length;j++) if(next.slice(j,j+w.length)===w && j<move.index && move.index<j+w.length) return true; return false; };
     const reveals=choices(next).filter(w=>!previousChoices.includes(w)&&crosses(w));
-    const hit=call && parts.length===2 && /^[A-Z]+$/.test(predicted) && BANK.has(predicted) && !old.includes(predicted) && crosses(predicted);
+    const hit=call && parts.length===2 && /^[A-Z]+$/.test(predicted) && BANK.has(predicted) && crosses(predicted);
     const combo=hit ? removeWord(move.board,predicted) : null;
     const credit=10+(hit?20:0);
     this.history.push({board:before,ticks:[...this.ticks],credit,word,reveal:this.reveal,calledShot:this.calledShot,seam:this.seam,feedback:this.feedback,replay:this.replay});

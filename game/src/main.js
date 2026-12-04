@@ -47,7 +47,7 @@ async function pull(){
   const old=spelling(game.board), start=old.indexOf(word);
   const intermediate=removeWord(game.board,word);
   const next=spelling(intermediate.board);
-  const hit=called && !old.includes(prediction) && [...next].some((_,i)=>i<start && start<i+prediction.length && next.slice(i,i+prediction.length)===prediction);
+  const hit=called && [...next].some((_,i)=>i<start && start<i+prediction.length && next.slice(i,i+prediction.length)===prediction);
   animating=true;
   if(!reduced){
     app.querySelectorAll('.tile').forEach((tile,i)=>{if(i>=start&&i<start+word.length)tile.classList.add('popping');});
@@ -95,7 +95,7 @@ app.addEventListener('click',e=>{
   if(button.dataset.prediction){act('select-prediction',button.dataset.prediction);return;}
   if(button.dataset.tile!==undefined&&game.status==='play'){
     const i=Number(button.dataset.tile);
-    if(pullWord){selected=[];pullWord='';prediction='';}
+    selected=[];
     if(!selected.length||i===selected.at(-1)+1)selected.push(i);else selected=[i];
     const word=selected.map(j=>game.board[j].letter).join('');
     if(choices(game.board).includes(word)){pullWord=word;}sound.play('button');draw();return;
