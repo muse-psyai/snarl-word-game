@@ -1,5 +1,5 @@
 // One inline character; pose classes swap the face, arms, and props.
-export function purl(pose='idle') { return `<svg class="purl pose-${pose}" viewBox="0 0 200 220" role="img" aria-label="Purl, a ball of yarn">
+export function purl(pose='idle') { return `<svg class="purl pose-${pose}" viewBox="0 0 200 220" role="img" aria-label="Doodle, a ball of yarn">
 <g id="shadow"><ellipse cx="100" cy="206" rx="52" ry="8" fill="#2E4A62" opacity=".18"/></g>
 <g id="tail" fill="none" stroke="#F2A65A" stroke-width="5" stroke-linecap="round"><path d="M150 150 C185 160 190 195 165 205 S120 200 110 212"/><circle cx="110" cy="212" r="4"/></g>
 <g id="feet" fill="#D9823B"><ellipse cx="78" cy="196" rx="16" ry="9"/><ellipse cx="122" cy="196" rx="16" ry="9"/></g>
