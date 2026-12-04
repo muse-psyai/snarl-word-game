@@ -140,3 +140,14 @@
 @keyframes sparkle-burst{0%{opacity:1;transform:translate(-50%,-50%) scale(.2) rotate(0)}65%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.5) rotate(35deg)}}
 .called-banner{position:absolute;top:18px;left:50%;transform:translateX(-50%);background:var(--violet);color:white;font-weight:900;font-size:14px;border-radius:16px;padding:6px 12px;z-index:4;white-space:nowrap}
 .staged *, .staged *:before, .staged *:after{animation:none!important;transition:none!important}
+
+/* wrapped board: readable tile floor, thread line per row, in-flow seam */
+.strand{--tile:max(34px,min(64px,calc((816px - (var(--count) - 1)*6px)/var(--count))));flex-wrap:wrap;row-gap:24px;justify-content:center;background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--tile)*.5625 - 2px),var(--orange) calc(var(--tile)*.5625 - 2px),var(--orange) calc(var(--tile)*.5625 + 1px),transparent calc(var(--tile)*.5625 + 1px),transparent calc(var(--tile)*1.125 + 24px))}
+.strand:before{content:none}
+.seam-flow{position:relative;width:0;height:calc(var(--tile)*1.125);border-left:4px dashed var(--teal);margin-left:-4px;flex:none;align-self:center;z-index:3}
+.seam-flow span{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:900;color:#9fe2db;letter-spacing:.12em}
+.tile.reveal-first::after{content:attr(data-label);position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);background:var(--gold);color:var(--ink);font:900 12px var(--body);border-radius:14px;padding:4px 9px;white-space:nowrap;z-index:6;box-shadow:0 2px 0 rgba(31,42,54,.25)}
+.tile.reveal-first.called-label::after{background:var(--violet);color:#fff}
+@media (max-width: 900px) and (orientation: portrait), (max-width: 640px){
+.strand{--tile:max(32px,min(64px,calc((100vw - 56px - (var(--count) - 1)*var(--gap))/var(--count))))}
+}
