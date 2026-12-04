@@ -160,3 +160,6 @@
 
 .life-heart{color:#E5484D;font-size:21px;line-height:1;vertical-align:middle;margin:0 1px}
 .life-heart.lost{color:#CBBFA9;opacity:.5}
+
+.life-yarn{width:23px;height:21px;vertical-align:middle;margin:0 1.5px}
+.life-yarn.lost{filter:grayscale(1);opacity:.45}
