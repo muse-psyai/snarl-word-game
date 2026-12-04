@@ -101,10 +101,10 @@ async function pull(){
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 async function runDemo(){
   if(demo)return;demo=true;game=new Game(seed);screen='game';clearSelection();
-  game.speech="Three little words are hiding in here. Try pulling HEN — I've got a feeling about it.";draw();await wait(1800);
-  act('select-word','HEN');await act('pull');game.speech="Ooh! OWL popped out at the seam! Now… COW looks tempting, doesn't it?";draw();await wait(2000);
-  act('select-word','COW');await act('pull');game.speech='AAH! COW stole C from CAT and O, W from OWL! Hit UNDO.';draw();await wait(2200);
-  act('undo');game.speech="Phew. Tap OWL, then tap CAT from the bank to call your shot.";draw();await wait(2200);
+  game.speech="Three little words are hiding in here. Try pulling HEN — I've got a feeling about it.";draw();await wait(2500);
+  act('select-word','HEN');await act('pull');game.speech="Ooh! OWL popped out at the seam! Now… COW looks tempting, doesn't it?";draw();await wait(2800);
+  act('select-word','COW');await act('pull');game.speech='AAH! COW stole C from CAT and O, W from OWL! Hit UNDO.';draw();await wait(3100);
+  act('undo');game.speech="Phew. Tap OWL, then tap CAT from the bank to call your shot.";draw();await wait(3100);
   act('select-word','OWL');act('select-prediction','CAT');await act('pull');game.speech="CALLED IT! Two words popped away. You're ready for the real knots.";draw();demo=false;
 }
 app.addEventListener('click',e=>{
