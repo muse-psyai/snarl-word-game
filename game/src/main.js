@@ -101,14 +101,14 @@ async function pull(){
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 async function runDemo(){
   if(demo)return;demo=true;game=new Game(seed);screen='game';clearSelection();
-  game.speech="Three little words are hiding in here. Let's pull one out — watch my paws, one step at a time!";draw();await wait(3500);
-  act('select-word','HEN');game.speech='Step one: I tap the word I want to pull — HEN. See it light up, and the button now says PULL HEN.';draw();await wait(3600);
-  await act('pull');game.speech='Step two: I press PULL and HEN pops out! The ends snapped together… and OWL appeared across the seam!';draw();await wait(4200);
-  act('select-word','COW');game.speech="Next, COW. It looks easy, doesn't it? Watch what happens.";draw();await wait(3200);
-  await act('pull');game.speech='AAH! COW stole C from CAT and O, W from OWL! The board is SNARLED — it can never be cleared now.';draw();await wait(4600);
-  act('undo');game.speech='UNDO takes that one pull back for −5 score. Phew — board restored.';draw();await wait(3600);
-  act('select-word','OWL');game.speech='This time I tap OWL…';draw();await wait(3000);
-  act('select-prediction','CAT');game.speech='…and I call my shot: CAT will appear at the seam. See the button? It now says CALL IT: OWL > CAT.';draw();await wait(3800);
+  game.speech="Three little words are hiding in here. Let's pull one out — watch my paws, one step at a time!";draw();await wait(2200);
+  act('select-word','HEN');game.speech='Step one: I tap the word I want to pull — HEN. See it light up, and the button now says PULL HEN.';draw();await wait(2300);
+  await act('pull');game.speech='Step two: I press PULL and HEN pops out! The ends snapped together… and OWL appeared across the seam!';draw();await wait(2600);
+  act('select-word','COW');game.speech="Next, COW. It looks easy, doesn't it? Watch what happens.";draw();await wait(2000);
+  await act('pull');game.speech='AAH! COW stole C from CAT and O, W from OWL! The board is SNARLED — it can never be cleared now.';draw();await wait(2800);
+  act('undo');game.speech='UNDO takes that one pull back for −5 score. Phew — board restored.';draw();await wait(2300);
+  act('select-word','OWL');game.speech='This time I tap OWL…';draw();await wait(1900);
+  act('select-prediction','CAT');game.speech='…and I call my shot: CAT will appear at the seam. See the button? It now says CALL IT: OWL > CAT.';draw();await wait(2400);
   await act('pull');game.speech="CALLED IT! OWL popped, then CAT popped right after — two words in one tap! You're ready for the real knots.";draw();demo=false;
 }
 app.addEventListener('click',e=>{
