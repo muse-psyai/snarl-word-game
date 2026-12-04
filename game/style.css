@@ -154,3 +154,9 @@
 
 .thread-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
 .thread-path{fill:none;stroke:var(--orange);stroke-width:3;stroke-linecap:round}
+
+.lives-num{font-size:19px;font-weight:900;margin-left:5px;vertical-align:middle}
+.penalty-note{font-size:14px;color:var(--muted);line-height:1.45}
+
+.life-heart{color:#E5484D;font-size:21px;line-height:1;vertical-align:middle;margin:0 1px}
+.life-heart.lost{color:#CBBFA9;opacity:.5}
