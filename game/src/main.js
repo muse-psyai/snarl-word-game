@@ -21,13 +21,13 @@ function selectPrediction(word){if(!pullWord)return;prediction=prediction===word
 function act(action,value){
   if(animating)return;
   if(action==='character'||action==='cycle-character'){
-    character=action==='character'?value:characters[(characters.indexOf(character)+1)%characters.length];draw();return;
+    character=action==='character'?value:characters[(characters.indexOf(character)+1)%characters.length];sound.play('button');draw();return;
   }
-  if(action==='select-word'){selectWord(value);return;}
-  if(action==='select-prediction'){selectPrediction(value);return;}
+  if(action==='select-word'){sound.play('button');selectWord(value);return;}
+  if(action==='select-prediction'){sound.play('button');selectPrediction(value);return;}
   if(action==='start'||action==='again'){game=new Game(seed);screen='game';clearSelection();sound.play('button');}
   else if(action==='how'){screen='title';clearSelection();sound.play('button');}
-  else if(action==='mute'){sound.toggle();}
+  else if(action==='mute'){sound.toggle();if(!sound.muted)sound.play('button');}
   else if(action==='pull'){
     if(!pullWord||game.status!=='play')return;
     return pull();
@@ -88,7 +88,7 @@ async function runDemo(){
 app.addEventListener('click',e=>{
   if(animating)return;
   sound.init();const button=e.target.closest('button');if(!button)return;
-  if(button.dataset.action==='demo'){runDemo();return;}
+  if(button.dataset.action==='demo'){sound.play('button');runDemo();return;}
   if(button.dataset.action==='character'||button.dataset.action==='cycle-character'){act(button.dataset.action,button.dataset.character);return;}
   if(demo)return;
   if(button.dataset.word){act('select-word',button.dataset.word);return;}
@@ -98,7 +98,7 @@ app.addEventListener('click',e=>{
     if(pullWord){selected=[];pullWord='';prediction='';}
     if(!selected.length||i===selected.at(-1)+1)selected.push(i);else selected=[i];
     const word=selected.map(j=>game.board[j].letter).join('');
-    if(choices(game.board).includes(word)){pullWord=word;}draw();return;
+    if(choices(game.board).includes(word)){pullWord=word;}sound.play('button');draw();return;
   }
   if(button.dataset.action)act(button.dataset.action);
 });
