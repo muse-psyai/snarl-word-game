@@ -33,7 +33,7 @@ function drawThread(){
   path.setAttribute('d',d);
 }
 function dailySeed(label){let h=2166136261;for(const c of label){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
-function recordResults(){try{const best=Number(localStorage.getItem('snarl.best')||0);if(game.score>best)localStorage.setItem('snarl.best',String(game.score));if(game.mode==='daily')localStorage.setItem('snarl.daily.'+game.dailyLabel,String(game.score));}catch{}}
+function recordResults(){try{const best=Number(localStorage.getItem('snarl.best')||0);if(game.score>best)localStorage.setItem('snarl.best',String(game.score));}catch{} try{if(game.mode==='daily')localStorage.setItem('snarl.daily.'+game.dailyLabel,String(game.score));}catch{}}
 function clearSelection(){selected=[];pullWord='';prediction=[];pullAt=-1;}
 function selectWord(word){
   if(game.status!=='play'||!choices(game.board).includes(word))return;
@@ -80,6 +80,7 @@ async function pull(){
     await wait(200);
   }
   const ok=game.pull(move, pullAt);
+  if(ok&&game.status==='clear'&&game.round===4&&game.mode!=='endless')recordResults();
   clearSelection();
   if(!ok){sound.play('invalid');draw();animating=false;return;}
   if(reduced){ sound.play(hits?'pop-bright':'pull'); draw(); }
