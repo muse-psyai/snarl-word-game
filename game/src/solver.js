@@ -30,10 +30,17 @@ export function shotCandidates(board, word) {
   }
   return scored.slice(0, 36).map(x => x[1]).sort();
 }
-export function removeWord(board, word) {
-  const index = spelling(board).indexOf(word);
+export function removeWord(board, word, at=-1) {
+  const s = spelling(board);
+  const index = at >= 0 ? (s.slice(at, at + word.length) === word ? at : -1) : s.indexOf(word);
   if (index < 0) return null;
   return { index, removed: board.slice(index, index + word.length), board: board.slice(0, index).concat(board.slice(index + word.length)) };
+}
+export function removeSpanning(board, word, seam) {
+  const s = spelling(board);
+  for (let j = 0; j <= s.length - word.length; j++) if (s.slice(j, j + word.length) === word && j < seam && seam < j + word.length)
+    return { index: j, removed: board.slice(j, j + word.length), board: board.slice(0, j).concat(board.slice(j + word.length)) };
+  return null;
 }
 export function solve(board, memo = new Map()) {
   const s = spelling(board);
@@ -55,15 +62,17 @@ export function spansSeam(s, seam, w) {
   for (let j = 0; j <= s.length - w.length; j++) if (s.slice(j, j + w.length) === w && j < seam && seam < j + w.length) return true;
   return false;
 }
-export function chainSteps(board, word, calls) {
-  const first = removeWord(board, word); if (!first) return null;
+export function chainSteps(board, word, calls, at=-1) {
+  const first = removeWord(board, word, at); if (!first) return null;
   const steps = [{ word, index: first.index, removed: first.removed, board: first.board }];
+  const applied = new Set([word]);
   let cur = first;
   for (const p of calls) {
-    if (!spansSeam(spelling(cur.board), cur.index, p)) break;
-    const r = removeWord(cur.board, p);
+    if (applied.has(p)) break;
+    const r = removeSpanning(cur.board, p, cur.index);
+    if (!r) break;
     steps.push({ word: p, index: r.index, removed: r.removed, board: r.board, called: true });
-    cur = r;
+    applied.add(p); cur = r;
   }
   return steps;
 }
@@ -72,10 +81,12 @@ export function chainCandidates(board, word, queued = []) {
   let mv = removeWord(board, word); if (!mv) return [];
   let b = mv.board, seam = mv.index;
   for (const q of queued) {
-    if (!spansSeam(spelling(b), seam, q)) break;
-    const r = removeWord(b, q); b = r.board; seam = r.index;
+    const r = removeSpanning(b, q, seam);
+    if (!r) return [];
+    b = r.board; seam = r.index;
   }
   const s = spelling(b);
+  if (!s) return [];
   const winNext = s.slice(Math.max(0, seam - 5), seam + 5);
   const win = s.slice(Math.max(0, seam - 3), seam + 6);
   const counts = {}; for (const ch of win) counts[ch] = (counts[ch] || 0) + 1;

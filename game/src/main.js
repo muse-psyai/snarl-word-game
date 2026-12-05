@@ -6,7 +6,7 @@ import { choices, spelling, removeWord, chainSteps } from './solver.js';
 const app=document.querySelector('#app'), params=new URLSearchParams(location.search); let seed=params.has('seed')?Number(params.get('seed'))>>>0:(Math.random()*4294967296)>>>0; const sound=new Sound();
 const characters=['svg','a','b'];
 let character=characters.includes(params.get('char'))?params.get('char'):'svg';
-let shot0=stageShot(params.get('shot')||'start',seed), {game,screen}=shot0, selected=[], pullWord=shot0.pullWord||'', prediction=shot0.prediction||[], demo=false, animating=false;
+let shot0=stageShot(params.get('shot')||'start',seed), {game,screen}=shot0, selected=[], pullWord=shot0.pullWord||'', prediction=shot0.prediction||[], pullAt=-1, demo=false, animating=false;
 if(pullWord){const i=spelling(game.board).indexOf(pullWord); if(i>=0) selected=[...pullWord].map((_,j)=>i+j);}
 function scale(){ app.style.setProperty('--scale',Math.min(1,innerWidth/1280,innerHeight/800)); }
 function draw(){ const scroll=app.querySelector('.shot-chips')?.scrollTop || 0; render(app,game,screen,sound.muted,selected,character,pullWord,prediction); const bank=app.querySelector('.shot-chips');if(bank)bank.scrollTop=scroll; drawThread(); }
@@ -32,11 +32,11 @@ function drawThread(){
   if(rows.length===1)d=`M ${rows[0].left-1400} ${rows[0].cy} L ${rows[0].right+1400} ${rows[0].cy}`;
   path.setAttribute('d',d);
 }
-function clearSelection(){selected=[];pullWord='';prediction=[];}
+function clearSelection(){selected=[];pullWord='';prediction=[];pullAt=-1;}
 function selectWord(word){
   if(game.status!=='play'||!choices(game.board).includes(word))return;
   if(pullWord===word){clearSelection();}
-  else {pullWord=word; prediction=[]; const i=spelling(game.board).indexOf(word);selected=[...word].map((_,j)=>i+j);}
+  else {pullWord=word; prediction=[]; pullAt=-1; const i=spelling(game.board).indexOf(word);selected=[...word].map((_,j)=>i+j);}
   draw();
 }
 function selectPrediction(word){if(!pullWord)return;const i=prediction.indexOf(word);if(i>=0)prediction.splice(i,1);else if(prediction.length<8)prediction.push(word);draw();}
@@ -65,8 +65,8 @@ async function pull(){
   const word=pullWord, calls=[...prediction], move=calls.length?`${word} > ${calls.join(' > ')}`:word, called=calls.length>0;
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const before={speech:game.speech,pose:game.pose,log:[...game.log],feedback:game.feedback,replay:game.replay,score:game.score,ticks:[...game.ticks],calledShot:null};
-  const old=spelling(game.board), start=old.indexOf(word);
-  const steps=chainSteps(game.board, word, calls) || [{word, index:start, board:removeWord(game.board,word).board}];
+  const old=spelling(game.board), start=pullAt>=0?pullAt:old.indexOf(word);
+  const steps=chainSteps(game.board, word, calls, pullAt) || [{word, index:start, board:removeWord(game.board,word).board}];
   const hits=steps.length-1;
   animating=true;
   if(!reduced){
@@ -74,7 +74,7 @@ async function pull(){
     sound.play(hits?'pop-bright':'pull');
     await wait(200);
   }
-  const ok=game.pull(move);
+  const ok=game.pull(move, pullAt);
   clearSelection();
   if(!ok){sound.play('invalid');draw();animating=false;return;}
   if(reduced){ sound.play(hits?'pop-bright':'pull'); draw(); }
@@ -100,15 +100,18 @@ async function pull(){
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 async function runDemo(){
   if(demo)return;demo=true;game=new Game(42,{fixture:true});screen='game';clearSelection();
-  game.speech="Three little words are hiding in here. Let's pull one out — watch my paws, one step at a time!";draw();await wait(2200);
-  act('select-word','HEN');game.speech='Step one: I tap the word I want to pull — HEN. See it light up, and the button now says PULL HEN.';draw();await wait(2300);
-  await act('pull');game.speech='Step two: I press PULL and HEN pops out! The ends snapped together… and OWL appeared across the seam!';draw();await wait(2600);
-  act('select-word','COW');game.speech="Next, COW. It looks easy, doesn't it? Watch what happens.";draw();await wait(2000);
-  await act('pull');game.speech='AAH! COW stole C from CAT and O, W from OWL! The board is SNARLED — it can never be cleared now.';draw();await wait(2800);
-  act('undo');game.speech='UNDO takes that one pull back for −5 score. Phew — board restored.';draw();await wait(2300);
-  act('select-word','OWL');game.speech='This time I tap OWL…';draw();await wait(1900);
-  act('select-prediction','CAT');game.speech='…and I call my shot: CAT will appear at the seam. See the button? It now says CALL IT: OWL > CAT.';draw();await wait(2400);
-  await act('pull');game.speech="CALLED IT! OWL popped, then CAT popped right after — two words in one tap! You're ready for the real knots.";draw();demo=false;
+  game.speech='Watch — one step at a time!';draw();await wait(2200);
+  act('select-word','HEN');game.speech='First, I tap HEN.';draw();await wait(2300);
+  await act('pull');game.speech='OWL crosses the new seam.';draw();await wait(2600);
+  act('select-word','COW');game.speech='Now COW…';draw();await wait(2000);
+  await act('pull');game.speech='COW took C from CAT and OW from OWL — SNARLED!';draw();await wait(2800);
+  act('undo');game.speech='UNDO takes it back.';draw();await wait(2300);
+  act('select-word','OWL');game.speech='This time, OWL…';draw();await wait(1900);
+  act('select-prediction','CAT');game.speech='I predict CAT.';draw();await wait(2400);
+  await act('pull');
+  if(!params.has('seed'))seed=(Math.random()*4294967296)>>>0;
+  game=new Game(seed);screen='game';clearSelection();
+  game.speech="Now it's your turn — this knot is all yours!";draw();demo=false;
 }
 app.addEventListener('click',e=>{
   if(animating)return;
@@ -120,10 +123,9 @@ app.addEventListener('click',e=>{
   if(button.dataset.prediction){act('select-prediction',button.dataset.prediction);return;}
   if(button.dataset.tile!==undefined&&game.status==='play'){
     const i=Number(button.dataset.tile);
-    selected=[];
-    if(!selected.length||i===selected.at(-1)+1)selected.push(i);else selected=[i];
+    if(selected.length&&i===selected.at(-1)+1)selected.push(i);else selected=[i];
     const word=selected.map(j=>game.board[j].letter).join('');
-    if(choices(game.board).includes(word)){if(pullWord!==word)prediction=[];pullWord=word;}sound.play('button');draw();return;
+    if(choices(game.board).includes(word)){if(pullWord!==word)prediction=[];pullWord=word;pullAt=selected[0];}sound.play('button');draw();return;
   }
   if(button.dataset.action)act(button.dataset.action);
 });
@@ -134,7 +136,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Escape'&&screen==='game'){clearSelection();draw();}
   else if(e.key==='?'){e.preventDefault();if(screen==='game')act('hint');}
   else if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.toLowerCase()==='m'){act('mute');}
-  else if(e.key==='Enter'&&screen==='game'&&game.status==='play'){e.preventDefault();act('pull');}
+  else if(e.key==='Enter'&&screen==='game'&&game.status==='play'&&!e.target.closest('button')){e.preventDefault();act('pull');}
   else if(e.key==='Enter'&&screen==='title'&&!e.target.closest('button')){act('start');}
   else if(e.key==='Enter'&&screen==='game'&&game.status==='clear'&&!e.target.closest('button')){act('next');}
   else if(e.key==='Enter'&&game.status==='lose'&&!e.target.closest('button')){act('again');}
