@@ -86,7 +86,7 @@ async function pull(){
       await wait(380);
       app.classList.remove('call-burst');
       app.querySelectorAll('.tile.called').forEach(tile=>tile.classList.add('popping'));
-      sound.play('pop-deep');
+      sound.popChain(k);
       await wait(200);
     }
     draw();
