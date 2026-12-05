@@ -4,9 +4,23 @@
 [![rank](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/muse-psyai/snarl-word-game/rank.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
 [![reward](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/muse-psyai/snarl-word-game/reward.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01?utm_source=github&utm_medium=readme&utm_campaign=u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
 
-**SNARL — one string, two pulls.** COWHENLAT hides CAT, OWL and HEN. Pull **OWL** and the ends snap together to leave **CAT** — cleared. Pull **COW** instead and you steal C from CAT and OW from OWL: the board is **SNARLED**, and it can never be cleared. Every pull is a decision like that, and a solver rules on it the moment you make it, showing exactly which words broke and which letters were taken.
+**SNARL — the tangled word game**
 
-**Call Your Shot:** queue predictions in tap order — each next hit pops automatically and pays more (+10, +20, +30…). **Three ways to play:** 4 rounds of random deals from a 280-word bank (longer words join in the later rounds), a **Daily Knot** (one shared deal per day, shareable score), and **Endless** (rounds keep growing until you tangle). Plus: a CHOICES list showing every word you can pull right now (traps included, nothing marked), the bag signature ticking off hidden word lengths, cheap UNDO, HINT, 3 lives, a scripted demo, synthesized sound effects, a switchable yarn-ball cat who reacts to everything you do, and your best score remembered. Every deal is solver-verified clearable with at least one real trap. No network, no dependencies: plain HTML/CSS/JS.
+Pull a word from the yarn. The gap closes. What word did you just make?
+
+Pull **HEN** from `COWHENLAT` and the ends meet at `COWLAT`.
+You have two choices:
+
+- Pull **OWL** → `CAT` remains. Pull **CAT** to clear the board.
+- Pull **COW** → `LAT` remains. **SNARLED!** You took letters from both CAT and OWL.
+
+**Call Your Shot.** Before pulling OWL, call CAT. When CAT appears, it pops automatically.
+Call several seam words in order for bonuses of +10, +20, +30…
+
+Every deal has a solution. Take your time.
+Play four rounds, try today's shared **Daily Knot**, or keep going in **Endless**.
+
+Also in the game: a CHOICES list showing every word you can pull right now (traps included, nothing marked), the bag signature ticking off hidden word lengths, cheap UNDO, HINT, 3 lives, a scripted demo, synthesized sound effects, a switchable yarn-ball cat who reacts to everything you do, and your best score remembered. Every deal is solver-verified clearable, with at least one real trap, and every word a pull reveals at the seam is safe to pull. No network, no dependencies: plain HTML/CSS/JS.
 
 ## Run it
 
