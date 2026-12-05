@@ -1,5 +1,5 @@
 import { Game } from './game.js';
-import { render } from './render.js';
+import { render, todayLabel } from './render.js';
 import { stageShot } from './shots.js';
 import { Sound } from './sound.js';
 import { choices, spelling, removeWord, chainSteps } from './solver.js';
@@ -32,6 +32,8 @@ function drawThread(){
   if(rows.length===1)d=`M ${rows[0].left-1400} ${rows[0].cy} L ${rows[0].right+1400} ${rows[0].cy}`;
   path.setAttribute('d',d);
 }
+function dailySeed(label){let h=2166136261;for(const c of label){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
+function recordResults(){try{const best=Number(localStorage.getItem('snarl.best')||0);if(game.score>best)localStorage.setItem('snarl.best',String(game.score));if(game.mode==='daily')localStorage.setItem('snarl.daily.'+game.dailyLabel,String(game.score));}catch{}}
 function clearSelection(){selected=[];pullWord='';prediction=[];pullAt=-1;}
 function selectWord(word){
   if(game.status!=='play'||!choices(game.board).includes(word))return;
@@ -48,6 +50,9 @@ function act(action,value){
   if(action==='select-word'){sound.play('button');selectWord(value);return;}
   if(action==='select-prediction'){sound.play('button');selectPrediction(value);return;}
   if(action==='start'||action==='again'){game=new Game(seed);screen='game';clearSelection();sound.play('button');}
+  else if(action==='daily'){const label=todayLabel();game=new Game(dailySeed(label),{mode:'daily',dailyLabel:label});screen='game';clearSelection();sound.play('button');}
+  else if(action==='endless'){game=new Game((Math.random()*4294967296)>>>0,{endless:true});screen='game';clearSelection();sound.play('button');}
+  else if(action==='share'){const text=`SNARL — Daily Knot ${game.dailyLabel}: score ${game.score}, ${game.stats.pulls} words pulled, ${game.stats.chains} chains. Play: https://muse-psyai.github.io/snarl-word-game/`;try{navigator.clipboard.writeText(text);}catch{}const b=app.querySelector('[data-action="share"]');if(b)b.textContent='COPIED ✓';sound.play('button');}
   else if(action==='how'){screen='title';clearSelection();sound.play('button');}
   else if(action==='mute'){sound.toggle();if(!sound.muted)sound.play('button');}
   else if(action==='pull'){
@@ -57,7 +62,7 @@ function act(action,value){
   else if(action==='undo'){clearSelection();sound.play(game.undo()?'undo':'invalid');}
   else if(action==='reset'){clearSelection();const old=game.lives;game.reset();sound.play(game.status==='lose'?'lose':game.lives<old?'life':'invalid');}
   else if(action==='hint'){sound.play(game.hint()?'hint':'invalid');}
-  else if(action==='next'){clearSelection();game.next();sound.play(game.status==='win'?'win':'button');}
+  else if(action==='next'){clearSelection();game.next();if(game.status==='win')recordResults();sound.play(game.status==='win'?'win':'button');}
   draw();
   if(game.status==='snarled')app.querySelector('[data-action="undo"]')?.focus();
 }

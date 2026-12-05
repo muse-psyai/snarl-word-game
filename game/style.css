@@ -172,3 +172,7 @@
 
 .ghost.gone{outline:1px dotted #B9C2CC;color:#B9C2CC;opacity:.4}
 .pulled-line{margin:2px 0 8px;color:var(--muted)}
+
+.mode-row{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.best-line{margin-top:10px;text-align:center;font-weight:900;color:var(--gold,#B8860B);letter-spacing:.08em}
+.daily-line{text-align:center;font-weight:900;letter-spacing:.12em;color:var(--violet);margin-top:2px}
