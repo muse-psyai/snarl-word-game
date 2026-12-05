@@ -2,8 +2,8 @@ import { BANK } from './words.js';
 import { createRng, generateDeal } from './deal.js';
 import { spelling, choices, removeWord, solve, brokenWords, chainSteps, spansSeam } from './solver.js';
 export class Game {
-  constructor(seed=42) { this.seed=seed; this.rng=createRng(seed); this.round=1; this.score=5; this.lives=3; this.stats={pulls:0,shots:0,seams:0,snarls:0,hints:0,chains:0,bestChain:0}; this.startRound(); }
-  startRound() { this.deal=generateDeal(this.round,this.rng); this.board=this.deal.board.slice(); this.ticks=[]; this.history=[]; this.status='play'; this.reveal=null; this.calledShot=null; this.seam=null; this.broken=[]; this.hintWord=null; this.log=[]; this.feedback='Find a word in one unbroken run and give it a pull.'; this.replay=''; this.pose='idle'; this.speech=this.round===1 ? "Three little words are hiding in here. Let's start with one you can see!" : this.round===4 ? 'Last knot! The big one. Steady paws.' : "Ooh, this one's knottier."; this.roundStats={seams:0,shots:0}; }
+  constructor(seed=42, opts={}) { this.seed=seed; this.fixtureFirst=!!opts.fixture; this.rng=createRng(seed); this.round=1; this.score=5; this.lives=3; this.stats={pulls:0,shots:0,seams:0,snarls:0,hints:0,chains:0,bestChain:0}; this.startRound(); }
+  startRound() { this.deal=generateDeal(this.round,this.rng,this.round===1&&this.fixtureFirst); this.board=this.deal.board.slice(); this.ticks=[]; this.history=[]; this.status='play'; this.reveal=null; this.calledShot=null; this.seam=null; this.broken=[]; this.hintWord=null; this.log=[]; this.feedback='Find a word in one unbroken run and give it a pull.'; this.replay=''; this.pose='idle'; this.speech=this.round===1 ? "Three little words are hiding in here. Let's start with one you can see!" : this.round===4 ? 'Last knot! The big one. Steady paws.' : "Ooh, this one's knottier."; this.roundStats={seams:0,shots:0}; }
   event(line) { this.log.unshift(line); this.log=this.log.slice(0,5); }
   pull(input) {
     if (this.status!=='play') return false;

@@ -8,12 +8,12 @@ export function fromRecipe(recipe) {
   return { board, sources, steps };
 }
 export function fixture() { return fromRecipe(recipes[1]); }
-export function generateDeal(round, pick) {
-  if (round === 1) return fixture();
+export function generateDeal(round, pick, useFixture=false) {
+  if (round === 1 && useFixture) return fixture();
   for (let attempt = 0; attempt < 64; attempt++) {
-    const pool = (round === 2 ? WORDS.slice(0,24) : WORDS.filter(w => w.length <= (round === 3 ? 4 : 5))).slice();
+    const pool = (round <= 2 ? WORDS.slice(0,24) : WORDS.filter(w => w.length <= (round === 3 ? 4 : 5))).slice();
     let board = [], sources = [], steps = [];
-    for (let k = 0; k < round + 2; k++) {
+    for (let k = 0; k < (round === 1 ? 3 : round + 2); k++) {
       const word = pool.splice(pick(pool.length),1)[0];
       const gaps = []; for (let i = 1; i < board.length; i++) if (board[i-1].source === board[i].source) gaps.push(i);
       const offset = k ? gaps[pick(gaps.length)] : 0;

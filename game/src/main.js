@@ -3,7 +3,7 @@ import { render } from './render.js';
 import { stageShot } from './shots.js';
 import { Sound } from './sound.js';
 import { choices, spelling, removeWord, chainSteps } from './solver.js';
-const app=document.querySelector('#app'), params=new URLSearchParams(location.search), seed=Number(params.get('seed')??42)>>>0, sound=new Sound();
+const app=document.querySelector('#app'), params=new URLSearchParams(location.search); let seed=params.has('seed')?Number(params.get('seed'))>>>0:(Math.random()*4294967296)>>>0; const sound=new Sound();
 const characters=['svg','a','b'];
 let character=characters.includes(params.get('char'))?params.get('char'):'svg';
 let shot0=stageShot(params.get('shot')||'start',seed), {game,screen}=shot0, selected=[], pullWord=shot0.pullWord||'', prediction=shot0.prediction||[], demo=false, animating=false;
@@ -99,7 +99,7 @@ async function pull(){
 }
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 async function runDemo(){
-  if(demo)return;demo=true;game=new Game(seed);screen='game';clearSelection();
+  if(demo)return;demo=true;game=new Game(42,{fixture:true});screen='game';clearSelection();
   game.speech="Three little words are hiding in here. Let's pull one out — watch my paws, one step at a time!";draw();await wait(2200);
   act('select-word','HEN');game.speech='Step one: I tap the word I want to pull — HEN. See it light up, and the button now says PULL HEN.';draw();await wait(2300);
   await act('pull');game.speech='Step two: I press PULL and HEN pops out! The ends snapped together… and OWL appeared across the seam!';draw();await wait(2600);
